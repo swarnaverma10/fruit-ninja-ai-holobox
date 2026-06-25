@@ -5,6 +5,11 @@ Live Demo
 
 🌐 https://fruit-ninja-main-fo74w86za-swarnaverma10s-projects.vercel.app
 
+GitHub Repo Link :
+
+🌐 https://github.com/swarnaverma10/fruit-ninja-ai-holobox.git
+
+
 Overview
 
 Fruit Ninja AI – Holobox Edition is a browser-based gesture-controlled game where players slice flying fruits using only their hand movements.
