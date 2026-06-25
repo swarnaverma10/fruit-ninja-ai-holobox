@@ -1,0 +1,545 @@
+/* ============================================================
+   FRUIT NINJA AI — HOLOBOX EDITION
+   Premium Exhibition UI · styles.css
+   ============================================================ */
+
+/* ── Fonts ─────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+/* ── Reset & Base ────────────────────────────────────────────── */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #ffffff;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout Container ────────────────────────────────────────── */
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+
+/* ── Background (game side) ──────────────────────────────────── */
+/* Replace the Japanese market image with a pure white studio environment */
+#background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #f8f8f8;
+    background-image:
+        radial-gradient(ellipse 80% 60% at 50% 110%, rgba(0,0,0,0.04) 0%, transparent 70%);
+    z-index: 0;
+}
+
+/* ── Three.js Canvas ─────────────────────────────────────────── */
+#game-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 1;
+}
+
+/* ── Webcam Video ────────────────────────────────────────────── */
+#video {
+    position:absolute;
+    bottom:24px;
+    left:24px;
+    width:280px;
+    height:210px;
+    z-index:50;
+    transform:scaleX(-1);
+    object-fit:cover;
+    border-radius:20px;
+    border:2px solid rgba(255,255,255,.9);
+    background:#000;
+    box-shadow:0 12px 35px rgba(0,0,0,.18);
+}
+
+/* Subtle divider between webcam and game */
+#video::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1px;
+    height: 100%;
+    background: rgba(0,0,0,0.08);
+}
+
+/* ── Hand Tracking Canvas ─────────────────────────────────────── */
+#hand-canvas {
+    position:absolute;
+    bottom:24px;
+    left:24px;
+    width:280px;
+    height:210px;
+    z-index:51;
+    transform:scaleX(-1);
+    border-radius:20px;
+    pointer-events:none;
+}
+
+/* ── HUD — Score & Lives ──────────────────────────────────────── */
+#info-container {
+    position: absolute;
+    top: 0;
+    left: 50vw;
+    width: 50vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 28px 32px;
+    z-index: 10;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    pointer-events: none;
+}
+
+#score-container,
+#lives-container {
+    z-index: 10;
+    color: #000000;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-shadow: none;
+    line-height: 1;
+}
+
+#score-container span,
+#lives-container span {
+    display: block;
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    margin-top: 4px;
+    color: #000;
+}
+
+/* ── Feedback Paragraph ──────────────────────────────────────── */
+#feedback-para {
+    z-index: 2000;
+    font-size: 11px;
+    font-weight: 400;
+    color: rgba(0,0,0,0.35);
+    background: transparent;
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.02em;
+}
+
+#feedback-para a,
+#feedback-para a:visited {
+    color: rgba(0,0,0,0.4);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(0,0,0,0.15);
+    transition: color 0.2s, border-color 0.2s;
+}
+
+#feedback-para a:hover {
+    color: #000;
+    border-color: #000;
+}
+
+/* ── Shared Overlay Base ──────────────────────────────────────── */
+/* Start screen, Game Over, and Loading share this foundation */
+.screen-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    z-index: 4;
+}
+
+/* ── Start Screen ─────────────────────────────────────────────── */
+#start-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    z-index: 4;
+    gap: 0;
+    /* No border, no glow, no retro */
+}
+
+/* Eyebrow label above title */
+#start-screen::before {
+    content: 'AI · GESTURE CONTROL · HOLOBOX';
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: #999;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    font-family: 'Inter', sans-serif;
+}
+
+#start-screen h1 {
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    color: #000000;
+    line-height: 1.05;
+    text-align: center;
+    margin: 0 0 8px;
+    text-shadow: none;
+    animation: none;
+    text-transform: none;
+}
+
+#start-screen h1 span {
+    font-weight: 600;
+}
+
+#start-screen p {
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: #666666;
+    margin: 6px 0;
+    text-align: center;
+    background: none;
+    border-radius: 0;
+    padding: 0;
+    max-width: 400px;
+    letter-spacing: 0;
+    line-height: 1.5;
+}
+
+#start-screen p:first-of-type {
+    margin-top: 20px;
+    font-size: 1rem;
+    color: #333;
+}
+
+/* Instruction list under subtitle */
+.start-instructions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 16px 0 32px;
+}
+
+#start-button {
+    margin-top: 8px;
+    padding: 14px 48px;
+    font-size: 0.875rem;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background-color: #000000;
+    color: #ffffff;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+}
+
+#start-button:hover {
+    background-color: #222222;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+}
+
+#start-button:active {
+    transform: translateY(0);
+    background-color: #111;
+}
+
+/* ── Game Over Screen ─────────────────────────────────────────── */
+#game-over {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    z-index: 4;
+    border: none;
+    padding: 0;
+}
+
+#game-over::before {
+    content: 'SESSION COMPLETE';
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: #999;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    font-family: 'Inter', sans-serif;
+}
+
+#game-over h1 {
+    font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    color: #000000;
+    margin: 0 0 24px;
+    text-shadow: none;
+    animation: none;
+    text-transform: none;
+    text-align: center;
+}
+
+#game-over p {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: #888;
+    margin: 4px 0;
+    letter-spacing: 0.02em;
+    text-align: center;
+}
+
+#final-score {
+    display: block;
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-weight: 200;
+    letter-spacing: -0.04em;
+    color: #000000;
+    text-shadow: none;
+    margin: 4px 0 32px;
+    line-height: 1;
+}
+
+#restart-button {
+    margin-top: 8px;
+    padding: 14px 48px;
+    font-size: 0.875rem;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background-color: #000000;
+    color: #ffffff;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    margin-bottom: 24px;
+}
+
+#restart-button:hover {
+    background-color: #222222;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+}
+
+#restart-button:active {
+    transform: translateY(0);
+    background-color: #111;
+}
+
+/* Social links in game over */
+#game-over p a,
+#game-over p a:visited {
+    color: #999;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(0,0,0,0.15);
+    transition: color 0.2s;
+}
+
+#game-over p a:hover {
+    color: #000;
+    border-color: #000;
+}
+
+/* ── Loading Screen ───────────────────────────────────────────── */
+#loading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    z-index: 5;
+    color: #000000;
+    gap: 12px;
+}
+
+#loading h2 {
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #000;
+    text-shadow: none;
+    animation: none;
+}
+
+#loading p {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #aaa;
+    letter-spacing: 0.03em;
+}
+
+/* Minimal loading bar */
+#loading::after {
+    content: '';
+    display: block;
+    width: 120px;
+    height: 1px;
+    background: rgba(0,0,0,0.08);
+    margin-top: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+#loading::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: #000;
+    animation: loadingSlide 1.4s ease-in-out infinite;
+}
+
+/* ── Blade Trail ──────────────────────────────────────────────── */
+/* Keep trail visible but clean */
+.blade-trail {
+    position: absolute;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5));
+    height: 3px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 1;
+}
+
+/* ── Keyframes ─────────────────────────────────────────────────── */
+
+/* Clean fade-in for screens */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+#start-screen,
+#game-over {
+    animation: fadeIn 0.4s ease both;
+}
+
+/* Loading bar slide */
+@keyframes loadingSlide {
+    0%   { transform: translateX(-40px); }
+    50%  { transform: translateX(120px); }
+    100% { transform: translateX(240px); }
+}
+
+/* Subtle pulse for loading text */
+@keyframes subtlePulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.5; }
+}
+
+#loading h2 {
+    animation: subtlePulse 2s ease-in-out infinite;
+}
+
+/* ── Vertical center divider hint ─────────────────────────────── */
+/* A hairline to separate webcam (left) from game (right) */
+#game-container::after {
+    display:none;
+}
+
+/* ── Responsive ───────────────────────────────────────────────── */
+@media screen and (max-width: 768px) {
+    #start-screen h1,
+    #game-over h1 {
+        font-size: 2.2rem;
+    }
+
+    #start-screen p {
+        font-size: 0.85rem;
+        max-width: 85%;
+    }
+
+    #start-button,
+    #restart-button {
+        padding: 12px 36px;
+        font-size: 0.8rem;
+    }
+
+    #final-score {
+        font-size: 3rem;
+    }
+
+    #info-container {
+        padding: 18px 20px;
+    }
+
+    #score-container,
+    #lives-container {
+        font-size: 11px;
+    }
+
+    #score-container span,
+    #lives-container span {
+        font-size: 22px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    #start-screen h1,
+    #game-over h1 {
+        font-size: 1.8rem;
+    }
+
+    #start-screen p {
+        font-size: 0.8rem;
+        max-width: 90%;
+    }
+
+    #start-button,
+    #restart-button {
+        padding: 11px 28px;
+        font-size: 0.75rem;
+    }
+
+    #info-container {
+        padding: 14px 16px;
+    }
+}
